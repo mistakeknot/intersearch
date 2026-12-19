@@ -17,6 +17,7 @@
     "infrastructure"
   ],
   "skills": [
+    "./skills/aleph-session",
     "./skills/session-search",
     "./skills/session-resume"
   ],
