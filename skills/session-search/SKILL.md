@@ -10,4 +10,4 @@ user_invocable: true
 
 ## Minimal Inline Fallback
 
-Verify `cass >= 0.2.0` is installed and fresh (`cass health --json` / `cass index --full`), then run `cass search "<query>" --robot --limit 10 --mode hybrid`, `cass timeline --since 7d --json`, or `cass context <file> --json`.
+Verify `cass >= 0.2.0` is installed and fresh (`cass health --json` / `cass index --full`), then run `cass search "<query>" --robot --limit 10 --mode hybrid`, `cass timeline --since 7d --json`, `cass context <file> --json`, `cass export <path> --format markdown`, `cass analytics tokens|tools|models --days 30 --json`, or `cass stats --json`.
