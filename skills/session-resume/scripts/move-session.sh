@@ -24,14 +24,17 @@ BUSY_SECONDS=120
 
 die() { echo "error: $*" >&2; exit 1; }
 
-[ $# -ge 2 ] || die "usage: move-session.sh <session-id> <target-cwd> [--dry-run]"
+[ $# -ge 2 ] && [ $# -le 3 ] || die "usage: move-session.sh <session-id> <target-cwd> [--dry-run]"
 SID="$1"; TARGET_CWD="$2"; DRY="${3:-}"
+if [ -n "$DRY" ] && [ "$DRY" != "--dry-run" ]; then
+    die "unknown flag: $DRY (only --dry-run is supported)"
+fi
 
 [ -d "$ROOT" ] || die "projects root not found: $ROOT"
 [ -d "$TARGET_CWD" ] || die "target cwd does not exist: $TARGET_CWD"
 
-# cwd -> project dir name: '/' becomes '-'
-slugify() { printf '%s' "${1//\//-}"; }
+# cwd -> project dir name: Claude Code converts every non-alphanumeric character to '-'
+slugify() { printf '%s' "$1" | sed 's/[^A-Za-z0-9]/-/g'; }
 DST_DIR="$ROOT/$(slugify "$TARGET_CWD")"
 
 # Locate the transcript. Only top-level files are resumable sessions, so restrict
@@ -45,7 +48,8 @@ SRC_DIR="$(dirname "$SRC_FILE")"
 # Refuse to move a transcript that is being written right now: a live session
 # holds it open and would keep appending to the old path.
 NOW=$(date +%s)
-MTIME=$(stat -f %m "$SRC_FILE" 2>/dev/null || stat -c %Y "$SRC_FILE")
+MTIME=$(stat -c %Y "$SRC_FILE" 2>/dev/null || stat -f %m "$SRC_FILE" 2>/dev/null || true)
+[[ "$MTIME" =~ ^[0-9]+$ ]] || die "could not determine mtime for $SRC_FILE"
 AGE=$(( NOW - MTIME ))
 if [ "$AGE" -lt "$BUSY_SECONDS" ]; then
     die "session was written ${AGE}s ago and looks live; stop it first (or wait ${BUSY_SECONDS}s)"
